@@ -9,6 +9,7 @@
 \usepackage{amsmath}
 \usepackage{hyperref}
 \usepackage{fancyvrb}
+\usepackage{enumitem}
 \usepackage{xcolor}
 
 \hypersetup{
@@ -24,23 +25,18 @@
 \begin{document}
 \maketitle
 
-\section*{Appendix: Code Files}
+\noindent
+\fcolorbox{black}{gray!8}{%
+\begin{minipage}{0.96\textwidth}
+\textbf{Appendix: Code Files.}
 The code and writeup files for this homework are available online at
-\[
 \url{https://github.com/Theo9598/tiny-language-model}.
-\]
-
-The main files in the repository are:
-\begin{itemize}
-  \item \texttt{download\_data.py}: downloads TinyStories train/validation text files
-  \item \texttt{train.py}: trains the tokenizer, dataset pipeline, and Transformer model
-  \item \texttt{generate.py}: performs autoregressive generation with temperature and top-$k$/top-$p$ sampling
-  \item \texttt{analyze\_embeddings.py}: nearest-neighbor and token-arithmetic analysis
-  \item \texttt{src/data.py}: story parsing, BPE training, token caching, and chunked causal-LM dataset construction
-  \item \texttt{src/model.py}: decoder-only Transformer implementation
-  \item \texttt{src/train\_utils.py}: training loop, evaluation, checkpointing, and plotting
-  \item \texttt{reports/}: LaTeX writeup, figures, and generated sample outputs
-\end{itemize}
+The main files are \texttt{download\_data.py}, \texttt{train.py}, \texttt{generate.py},
+\texttt{analyze\_embeddings.py}, and the implementation files under \texttt{src/}. The
+\texttt{reports/} directory contains the LaTeX writeup, plots, and sample outputs used in this submission.
+\end{minipage}%
+}
+\vspace{1em}
 
 \section*{1. Build and Train a Decoder-Only Transformer Language Model}
 In this homework, I implemented the full training pipeline for a small GPT-style language model on the TinyStories dataset. The pipeline includes BPE tokenization, construction of a causal language-modeling dataset, implementation of a decoder-only Transformer, training with AdamW, text generation, embedding analysis, and an experiment on model size. Unless otherwise stated, the main results below refer to the \emph{base} model trained for 1000 gradient steps on the first 1,000,000 TinyStories training stories.
@@ -90,7 +86,7 @@ This chunking scheme is standard for next-token prediction because it lets the m
 \subsection*{(c) Model Architecture}
 I implemented a decoder-only Transformer with the following configuration:
 
-\begin{itemize}
+\begin{itemize}[leftmargin=1.5em]
   \item Vocabulary size: 4000
   \item Context length: 256
   \item Embedding dimension $d_{\text{model}}$: 256
@@ -119,7 +115,7 @@ The total number of trainable parameters in the main (base) model is:
 \subsection*{(d) Training}
 I trained the model with AdamW on GPU, together with linear warmup, cosine learning-rate decay, gradient clipping, and mixed precision. The main hyperparameters were:
 
-\begin{itemize}
+\begin{itemize}[leftmargin=1.5em]
   \item Batch size: 64
   \item Learning rate: $3\times 10^{-4}$
   \item Weight decay: 0.1
@@ -157,7 +153,7 @@ The loss curve shows a clear downward trend over training. Both training loss an
 
 The final training statistics for the base model were:
 
-\begin{itemize}
+\begin{itemize}[leftmargin=1.5em]
   \item Final train loss: 5.1190
   \item Best validation loss: 5.0232
   \item Best validation perplexity: 151.89
@@ -192,7 +188,7 @@ They day and her little dog. ...
 \end{Verbatim}
 
 These outputs show that the model has learned \emph{some} features of the TinyStories distribution, but not enough to produce consistently clean stories. In particular:
-\begin{itemize}
+\begin{itemize}[leftmargin=1.5em]
   \item The generations use common TinyStories vocabulary such as \emph{boy}, \emph{dog}, \emph{park}, \emph{bird}, and character names like \emph{Lily}.
   \item The model has partially learned local syntax and dialogue patterns.
   \item However, it still repeats words, drops articles, mixes fragments together, and often loses narrative coherence after only a few clauses.

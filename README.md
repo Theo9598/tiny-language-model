@@ -1,5 +1,13 @@
 # TinyStories Transformer Homework
 
+## Start here
+
+- Writeup: [`reports/hw3_tinystories_writeup.tex`](reports/hw3_tinystories_writeup.tex)
+- Main training curve: [`reports/base/training_curve.png`](reports/base/training_curve.png)
+- Base-model summary: [`artifacts/base/summary.json`](artifacts/base/summary.json)
+- Generation samples: [`reports/base/generated_samples.txt`](reports/base/generated_samples.txt)
+- Experiment comparison: [`reports/experiment_model_size_samples.txt`](reports/experiment_model_size_samples.txt)
+
 This project implements a full TinyStories language-model pipeline:
 
 - dataset download

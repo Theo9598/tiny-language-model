@@ -1,0 +1,24 @@
+{
+  "preset": "small",
+  "device": "cuda",
+  "parameter_count": 1173760,
+  "initial_loss_reference_ln_vocab": 8.294049640102028,
+  "final_train_loss": 5.819140434265137,
+  "best_validation_loss": 5.810016484260559,
+  "best_validation_perplexity": 333.62462518449036,
+  "tokens_processed": 16384000,
+  "tokens_per_second": 415054.51360028633,
+  "total_training_time_seconds": 39.47433280000041,
+  "dataset_summary": {
+    "train_tokens": 203607036,
+    "valid_tokens": 5589660,
+    "train_stories": 1000000,
+    "valid_stories": 27630,
+    "train_samples": 795339,
+    "valid_samples": 21834,
+    "tokenizer_path": "G:\\\u4e2a\u4eba\\tiny language model\\artifacts\\cache\\vs4000_ctx256_train1000000_validall\\tokenizer.json"
+  },
+  "norm_type": "pre",
+  "positional_encoding": "sinusoidal",
+  "weight_tying": true
+}

@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{fancyvrb}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue
+}
+
+\title{INDENG 1/242B Homework 3\\TinyStories Transformer Language Model}
+\author{Theo Zhang}
+\date{April 9, 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Appendix: Code Files}
+The code and writeup files for this homework are available online at
+\[
+\url{https://github.com/Theo9598/tiny-language-model}.
+\]
+
+The main files in the repository are:
+\begin{itemize}
+  \item \texttt{download\_data.py}: downloads TinyStories train/validation text files
+  \item \texttt{train.py}: trains the tokenizer, dataset pipeline, and Transformer model
+  \item \texttt{generate.py}: performs autoregressive generation with temperature and top-$k$/top-$p$ sampling
+  \item \texttt{analyze\_embeddings.py}: nearest-neighbor and token-arithmetic analysis
+  \item \texttt{src/data.py}: story parsing, BPE training, token caching, and chunked causal-LM dataset construction
+  \item \texttt{src/model.py}: decoder-only Transformer implementation
+  \item \texttt{src/train\_utils.py}: training loop, evaluation, checkpointing, and plotting
+  \item \texttt{reports/}: LaTeX writeup, figures, and generated sample outputs
+\end{itemize}
+
+\section*{1. Build and Train a Decoder-Only Transformer Language Model}
+In this homework, I implemented the full training pipeline for a small GPT-style language model on the TinyStories dataset. The pipeline includes BPE tokenization, construction of a causal language-modeling dataset, implementation of a decoder-only Transformer, training with AdamW, text generation, embedding analysis, and an experiment on model size. Unless otherwise stated, the main results below refer to the \emph{base} model trained for 1000 gradient steps on the first 1,000,000 TinyStories training stories.
+
+\subsection*{(a) Tokenizer}
+I trained a Byte-Pair Encoding (BPE) tokenizer on the TinyStories training corpus using the \texttt{tokenizers} library. I used vocabulary size $V=4000$ together with the special tokens \texttt{<pad>}, \texttt{<unk>}, and \texttt{<eos>}.
+
+BPE starts from a small set of symbols and repeatedly merges the most frequent adjacent pairs into new subword units. A subword tokenizer is a good compromise for language modeling. Compared with character-level tokenization, it produces much shorter sequences and therefore makes attention and optimization more efficient. Compared with full-word tokenization, it handles rare words better because uncommon words can still be represented as combinations of frequent pieces instead of collapsing to \texttt{<unk>}.
+
+One tokenization example from the training data is shown below. Here \texttt{[sp]} denotes that the token begins with a leading space.
+
+\begin{Verbatim}[fontsize=\small]
+Text:
+Once upon a time there was a little boy named Ben.
+
+Tokens:
+["Once", "[sp]upon", "[sp]a", "[sp]time", "[sp]there", "[sp]was",
+ "[sp]a", "[sp]little", "[sp]boy", "[sp]named", "[sp]Ben", "."]
+
+IDs:
+[432, 441, 261, 400, 403, 285, 261, 392, 498, 404, 553, 16]
+\end{Verbatim}
+
+\subsection*{(b) Dataset Construction}
+I concatenated the tokenized stories into one long token stream, inserting an \texttt{<eos>} token between consecutive stories. I then sliced this stream into fixed-length chunks with context length $256$. For causal language modeling, each training example is an input-target pair where the target is shifted by one position:
+\[
+x = \text{tokens}[i:i+256], \qquad
+y = \text{tokens}[i+1:i+257].
+\]
+
+Using the first 1,000,000 TinyStories training stories and the full validation file, I obtained the following dataset sizes.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Split & Total Tokens & Number of Samples \\
+\midrule
+Train & 203,607,036 & 795,339 \\
+Validation & 5,589,660 & 21,834 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This chunking scheme is standard for next-token prediction because it lets the model see long continuous text while still training with fixed-size batches.
+
+\subsection*{(c) Model Architecture}
+I implemented a decoder-only Transformer with the following configuration:
+
+\begin{itemize}
+  \item Vocabulary size: 4000
+  \item Context length: 256
+  \item Embedding dimension $d_{\text{model}}$: 256
+  \item Number of attention heads: 8
+  \item Number of Transformer blocks: 5
+  \item Feed-forward hidden size $d_{\text{ff}}$: 768
+  \item Positional encoding: sinusoidal
+  \item Normalization style: pre-norm
+  \item Weight tying: yes
+\end{itemize}
+
+The data flow is:
+\[
+\text{token IDs} \rightarrow \text{token embeddings} + \text{positional encoding}
+\rightarrow \text{5 causal Transformer blocks}
+\rightarrow \text{final LayerNorm} \rightarrow \text{vocabulary logits}.
+\]
+
+I used pre-norm blocks, so each attention or feed-forward sublayer is preceded by a LayerNorm and then combined with a residual connection. I also tied the input embedding matrix and output projection matrix, which is a standard language-modeling trick that reduces parameters and often improves performance.
+
+The total number of trainable parameters in the main (base) model is:
+\[
+4,316,672.
+\]
+
+\subsection*{(d) Training}
+I trained the model with AdamW on GPU, together with linear warmup, cosine learning-rate decay, gradient clipping, and mixed precision. The main hyperparameters were:
+
+\begin{itemize}
+  \item Batch size: 64
+  \item Learning rate: $3\times 10^{-4}$
+  \item Weight decay: 0.1
+  \item Warmup steps: 500
+  \item Max steps: 1000
+  \item Gradient clipping norm: 1.0
+\end{itemize}
+
+For a uniform distribution over 4000 tokens, the expected initial cross-entropy is
+\[
+\ln(4000) \approx 8.294.
+\]
+The observed initial validation loss was about $8.355$, which is close to this sanity-check value. This gave me confidence that the tokenizer, masking, and loss setup were all behaving reasonably at initialization.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{base/training_curve.png}
+\caption{Training and validation loss for the base TinyStories model.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrr}
+\toprule
+Checkpoint Step & Validation Loss & Validation Perplexity \\
+\midrule
+0 & 8.3552 & 4252.06 \\
+500 & 5.8888 & 360.98 \\
+999 & 5.0232 & 151.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The loss curve shows a clear downward trend over training. Both training loss and validation loss drop substantially, which indicates that the model is learning meaningful statistical structure from the corpus rather than staying near random prediction.
+
+The final training statistics for the base model were:
+
+\begin{itemize}
+  \item Final train loss: 5.1190
+  \item Best validation loss: 5.0232
+  \item Best validation perplexity: 151.89
+  \item Total training time: 74.63 seconds
+  \item Tokens processed: 16,384,000
+  \item Throughput: 219,545 tokens/second
+\end{itemize}
+
+\subsection*{(e) Generation and Analysis}
+I implemented autoregressive generation with temperature scaling and top-$k$ sampling. The samples below use the base model checkpoint with temperature $0.9$ and $k=40$. I include short excerpts rather than the full raw generations so that the qualitative behavior is easier to read.
+
+\begin{Verbatim}[fontsize=\small]
+Prompt: Once upon a time,
+Once upon a time, play. In his girl. They said, Lily was I a big bird
+named He said.Once Once park to his tree, happy to aBut a big dog, so bird.
+
+Prompt: The little dog
+The little dog. She the but day that a there!" Lily, a"I was aI the tree,
+happy. They saw day, friends to the good to a other. ...
+
+Prompt: One day, a girl named
+One day, a girl named upon her there and aI he the upon the but was
+not a friend to. Once small little mom. Yes home.
+
+Prompt: There once was a boy
+There once was a boy and her "Tom and could help the""Thank the little
+boy, Lily. But said, he and friends was he is very happy in happy.
+
+Prompt: In a small house
+In a small house. They was he went. Sue. In the bird!" "I a cat was "Look.
+They day and her little dog. ...
+\end{Verbatim}
+
+These outputs show that the model has learned \emph{some} features of the TinyStories distribution, but not enough to produce consistently clean stories. In particular:
+\begin{itemize}
+  \item The generations use common TinyStories vocabulary such as \emph{boy}, \emph{dog}, \emph{park}, \emph{bird}, and character names like \emph{Lily}.
+  \item The model has partially learned local syntax and dialogue patterns.
+  \item However, it still repeats words, drops articles, mixes fragments together, and often loses narrative coherence after only a few clauses.
+\end{itemize}
+
+So my conclusion is that the model is clearly no longer random, but at 1000 steps it is still undertrained relative to the dataset.
+
+\subsection*{(f) Embedding Space}
+The learned embedding space showed weak but non-random structure. For example, the nearest neighbors to \texttt{dog} were:
+
+\begin{Verbatim}[fontsize=\small]
+["[sp]time", "[sp]there", "[sp]Lily", "[sp]bird", "[sp]girl",
+ "[sp]boy", "[sp]toy", "[sp]they", "[sp]park", "[sp]Tim"]
+\end{Verbatim}
+
+For token arithmetic, I tried:
+
+\begin{Verbatim}[fontsize=\small]
+bird - fly + swim
+["[sp]time", "[sp]tree", "[sp]Tim", "[sp]boy", "[sp]big",
+ "[sp]game", "[sp]so", "[sp]park", "[sp]kitchen", "[sp]house"]
+\end{Verbatim}
+
+This is much weaker than the clean semantic analogies seen in larger language models. Still, it is not completely random: several of the neighbors are frequent story-related nouns and character tokens from the same corpus domain. My interpretation is that the model has started to organize the most common TinyStories concepts, but after only 1000 steps the embedding space is still dominated by broad corpus co-occurrence rather than sharp semantic structure.
+
+\subsection*{(g) Experiment}
+For part (g), the homework asks me to choose one of the listed experiments. I chose \textbf{(i) Effect of model size}. To study this, I trained three models for the same number of steps (1000) on the same 1,000,000-story training subset, varying only model size. The goal was to test whether a larger model would learn better text quality and achieve lower validation loss when the total training budget was held fixed.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Model & Parameters & Final Train Loss & Best Val Loss & Val PPL \\
+\midrule
+Small & 1,173,760 & 5.8191 & 5.8100 & 333.62 \\
+Base & 4,316,672 & 5.1190 & 5.0232 & 151.89 \\
+Large & 10,411,776 & 4.4646 & 4.3519 & 77.62 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lr}
+\toprule
+Model & Tokens/Second \\
+\midrule
+Small & 415,055 \\
+Base & 219,545 \\
+Large & 126,090 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The quantitative trend is very clear: larger models achieve lower training loss and lower validation perplexity, but they are also slower.
+
+For a qualitative comparison, I generated from the same prompt for all three models:
+
+\begin{Verbatim}[fontsize=\small]
+Prompt: There once was a boy
+
+Small:
+There once was a boy and the was. his and the the. and said the in. day, a They to.
+
+Base:
+There once was a boy, the other with he was it to mom. The upon the park and you and...
+
+Large:
+There once was a boy, and the park. He learned and her things to help.
+They played to play and the ball in her park...
+\end{Verbatim}
+
+The larger model clearly performed better at the same number of training tokens. The small model mostly produces short broken fragments, the base model captures more repeated story words and short phrases, and the large model begins to produce longer spans that feel closer to a story continuation. The tradeoff is speed: the large model was roughly $3.3\times$ slower than the small model in tokens/second. For this dataset and training budget, increasing model size helped more than it hurt.
+
+\section*{Conclusion}
+Overall, this homework showed the full pipeline required to train a small autoregressive language model from scratch. The model did learn meaningful structure from TinyStories: the loss dropped far below the random baseline, the outputs contained recognizable story vocabulary and patterns, and scaling the model size improved both quantitative and qualitative performance. At the same time, the generations and embedding analysis also show the limitations of a relatively small model trained for only 1000 steps. With longer training or a larger model, I would expect noticeably better story coherence.
+
+\end{document}

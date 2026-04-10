@@ -1,0 +1,69 @@
+﻿SINGLE TOKEN: dog
+{
+  "single_token": {
+    "token": "dog",
+    "neighbors": [
+      "Ġtime",
+      "Ġthere",
+      "ĠLily",
+      "Ġbird",
+      "Ġgirl",
+      "Ġboy",
+      "Ġtoy",
+      "Ġthey",
+      "Ġpark",
+      "ĠTim"
+    ]
+  },
+  "analogy": {
+    "expression": "bird - fly + swim",
+    "neighbors": [
+      "Ġtime",
+      "Ġtree",
+      "ĠTim",
+      "Ġboy",
+      "Ġbig",
+      "Ġgame",
+      "Ġso",
+      "Ġpark",
+      "Ġkitchen",
+      "Ġhouse"
+    ]
+  },
+  "checkpoint_step": 999
+}
+
+SINGLE TOKEN: mom
+{
+  "single_token": {
+    "token": "mom",
+    "neighbors": [
+      "Ġother",
+      "Ġfriend",
+      "Ġthere",
+      "Ġhappy",
+      "Ġfriends",
+      "Ġbird",
+      "Ġtoy",
+      "Ġthey",
+      "Ġgood",
+      "Ġhouse"
+    ]
+  },
+  "analogy": {
+    "expression": "boy - girl + mom",
+    "neighbors": [
+      "Ġway",
+      "Ġgood",
+      "Ġfriend",
+      "Ġother",
+      "ĠBen",
+      "Ġfriends",
+      "Ġhappy",
+      "Ġtree",
+      "Ġa",
+      "Ġsky"
+    ]
+  },
+  "checkpoint_step": 999
+}

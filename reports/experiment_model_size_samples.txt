@@ -1,0 +1,23 @@
+﻿MODEL: small
+PROMPT: There once was a boy
+--- Sample 1 ---
+There once was a boy and the was. his and the the. and
+ said the in. day, a They to.
+
+
+MODEL: base
+PROMPT: There once was a boy
+--- Sample 1 ---
+There once was a boy, the other with he was it to mom. The upon the park and you and. He looked, be a sun. They the time and be theI a little big friends. The little boy. They the little little time to day, but the lot to a bird.
+ It and they the upon said, you and.
+Yes in day that had the cat. The friends and a little other. They. Do the big time, a big time and the bird, and so little
+
+
+MODEL: large
+PROMPT: There once was a boy
+--- Sample 1 ---
+There once was a boy, and the park. He learned and her things to help.
+They played to play and the ball in her park a boy was not the girl went and Tom.
+Tim felt a time, "Yes, "He's mom." She heard you said, "The ball and don, "Lily and said, and a big dog. They was very play't happy. She wanted to the little park." She asked. They could help. But and want to play. She said, "
+
+

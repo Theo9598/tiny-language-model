@@ -1,0 +1,15 @@
+{
+  "description": "Input token IDs are mapped to token embeddings, combined with sinusoidal positional encodings, passed through a stack of pre-norm transformer blocks with causal self-attention and feed-forward layers, normalized, and projected to vocabulary logits.",
+  "model_config": {
+    "vocab_size": 4000,
+    "context_length": 256,
+    "d_model": 256,
+    "n_heads": 8,
+    "n_layers": 5,
+    "d_ff": 768,
+    "dropout": 0.1,
+    "positional_encoding": "sinusoidal",
+    "norm_type": "pre",
+    "tie_weights": true
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "samples": [
+    "Once upon a time there was a little boy named Ben. Ben loved to explore the world around him. He saw many amazing things, like beautiful vases that were on display in a store. One day, Ben was walking through the store when he came across a very special vase. When Ben saw it he was amazed!  \nHe said, \u201cWow, that is a really amazing vase! Can I buy it?\u201d \nThe shopkeeper smiled and said, \u201cOf course you can. You can take it home and show all your friends how amazing it is!\u201d\nSo Ben took the vase home and he was so proud of it! He called his friends over and showed them the amazing vase. All his friends thought the vase was beautiful and couldn't believe how lucky Ben was. \nAnd that's how Ben found an amazing vase in the store!",
+    "Once upon a time, there was a reliable otter named Ollie. He lived in a river with his family. They all loved to play and swim together.\nOne day, Ollie's mom said, \"Ollie, hurry and get some fish for dinner!\" Ollie swam fast to catch fish. He saw his friend, the duck. \"Hi, Ollie!\" said the duck. \"Hi, duck!\" said Ollie. \"I need to hurry and catch fish for my family.\"\nWhile Ollie was catching fish, he found a big shiny stone. He thought, \"This is not a fish, but it is so pretty!\" Ollie took the shiny stone home to show his family. They all looked at the shiny stone and smiled. The shiny stone made everyone happy, and they forgot about the fish for dinner.",
+    "One day, a little boy named Tim went to the park. He saw a big tiger. The tiger was not mean, but very easy to play with. Tim and the tiger played all day. They had lots of fun.\nThen, something unexpected happened. The tiger started to shake. Tim was scared. He did not know what was going on. But then, the tiger turned into a nice dog. Tim was very surprised.\nTim and the dog played together now. They were very happy. The dog was easy to play with too. At the end of the day, Tim went home with his new friend."
+  ],
+  "dataset_summary": {
+    "train_tokens": 203607036,
+    "valid_tokens": 5589660,
+    "train_stories": 1000000,
+    "valid_stories": 27630,
+    "train_samples": 795339,
+    "valid_samples": 21834,
+    "tokenizer_path": "G:\\\u4e2a\u4eba\\tiny language model\\artifacts\\cache\\vs4000_ctx256_train1000000_validall\\tokenizer.json"
+  }
+}

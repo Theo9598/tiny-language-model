@@ -1,0 +1,32 @@
+{
+  "text": "Once upon a time there was a little boy named Ben.",
+  "tokens": [
+    "Once",
+    "\u0120upon",
+    "\u0120a",
+    "\u0120time",
+    "\u0120there",
+    "\u0120was",
+    "\u0120a",
+    "\u0120little",
+    "\u0120boy",
+    "\u0120named",
+    "\u0120Ben",
+    "."
+  ],
+  "ids": [
+    432,
+    441,
+    261,
+    400,
+    403,
+    285,
+    261,
+    392,
+    498,
+    404,
+    553,
+    16
+  ],
+  "vocab_size": 4000
+}

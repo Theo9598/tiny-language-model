@@ -163,7 +163,7 @@ The final training statistics for the base model were:
 \end{itemize}
 
 \subsection*{(e) Generation and Analysis}
-I implemented autoregressive generation with temperature scaling and top-$k$ sampling. The samples below use the base model checkpoint with temperature $0.9$ and $k=40$. I include short excerpts rather than the full raw generations so that the qualitative behavior is easier to read.
+I implemented autoregressive generation with temperature scaling and top-$k$ sampling. The samples below use the base model checkpoint with temperature $0.9$ and $k=40$. Since the homework asks for at least five generations with prompts and continuations, I include the full outputs directly below.
 
 \begin{Verbatim}[fontsize=\small]
 Prompt: Once upon a time,
@@ -172,7 +172,11 @@ named He said.Once Once park to his tree, happy to aBut a big dog, so bird.
 
 Prompt: The little dog
 The little dog. She the but day that a there!" Lily, a"I was aI the tree,
-happy. They saw day, friends to the good to a other. ...
+happy. They saw day, friends to the good to a other. They her little happy,
+big time, happy. You theOnce upon him outside up to the time. They named
+""One their mom was a little park, she his boy and the sky! They was a cat
+and, theOnce upon the dog. It. Lily and the upon a cat and the park too,
+big cat. They his new a time. The ground to a"The park that
 
 Prompt: One day, a girl named
 One day, a girl named upon her there and aI he the upon the but was
@@ -184,7 +188,11 @@ boy, Lily. But said, he and friends was he is very happy in happy.
 
 Prompt: In a small house
 In a small house. They was he went. Sue. In the bird!" "I a cat was "Look.
-They day and her little dog. ...
+They day and her little dog. Tim's there that he played, boy. Thank their
+the tree. "The little time. We a small theOnce bird. Max of the small big
+time of the bird, and she with the small very the big "" upon was not, Lily.
+She is the box in a toy, fun, a but their there, friend for day. They the
+big cat were he for the big house. One a littleOnceLily said.
 \end{Verbatim}
 
 These outputs show that the model has learned \emph{some} features of the TinyStories distribution, but not enough to produce consistently clean stories. In particular:
@@ -212,7 +220,7 @@ bird - fly + swim
  "[sp]game", "[sp]so", "[sp]park", "[sp]kitchen", "[sp]house"]
 \end{Verbatim}
 
-This is much weaker than the clean semantic analogies seen in larger language models. Still, it is not completely random: several of the neighbors are frequent story-related nouns and character tokens from the same corpus domain. My interpretation is that the model has started to organize the most common TinyStories concepts, but after only 1000 steps the embedding space is still dominated by broad corpus co-occurrence rather than sharp semantic structure.
+This is much weaker than the clean semantic analogies seen in larger language models. Still, it is not completely random: several of the neighbors are frequent story-related nouns and character tokens from the same corpus domain. My interpretation is that the model has started to organize the most common TinyStories concepts, but after only 1000 steps the embedding space is still unstable because of undertraining. In particular, very high-frequency words and names seem to dominate the neighborhood structure, so broad corpus frequency effects are stronger than clean semantic relationships at this stage.
 
 \subsection*{(g) Experiment}
 For part (g), the homework asks me to choose one of the listed experiments. I chose \textbf{(i) Effect of model size}. To study this, I trained three models for the same number of steps (1000) on the same 1,000,000-story training subset, varying only model size. The goal was to test whether a larger model would learn better text quality and achieve lower validation loss when the total training budget was held fixed.
